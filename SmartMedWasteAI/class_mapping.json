@@ -1,0 +1,160 @@
+{
+  "dataset": "Medical Waste 4.0",
+  "classes": [
+    "gauze",
+    "glove_pair_latex",
+    "glove_pair_nitrile",
+    "glove_pair_surgery",
+    "glove_single_latex",
+    "glove_single_nitrile",
+    "glove_single_surgery",
+    "medical_cap",
+    "medical_glasses",
+    "shoe_cover_pair",
+    "shoe_cover_single",
+    "test_tube",
+    "urine_bag"
+  ],
+  "best_val_acc": 96.47,
+  "architecture": "mobilenet_v3_large",
+  "statutory_mapping": {
+    "gauze": {
+      "label": "Gauze",
+      "cpcb_bin": "Yellow Bin",
+      "category": "Yellow - Soiled & Infectious Waste",
+      "container_type": "Non-chlorinated yellow plastic biohazard bag",
+      "treatment": "Incineration in high-temperature dual-chamber incinerator or Plasma Pyrolysis",
+      "precautions": [
+        "Place immediately into non-chlorinated yellow plastic biohazard bag.",
+        "Ensure bag is marked with the statutory biohazard symbol.",
+        "Seal and tag with barcoded tracking label."
+      ]
+    },
+    "glove_pair_latex": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container.",
+        "Do not mix with sharps or glass vials."
+      ]
+    },
+    "glove_pair_nitrile": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container.",
+        "Do not mix with sharps or glass vials."
+      ]
+    },
+    "glove_pair_surgery": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container."
+      ]
+    },
+    "glove_single_latex": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container."
+      ]
+    },
+    "glove_single_nitrile": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container."
+      ]
+    },
+    "glove_single_surgery": {
+      "label": "Medical Gloves",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Autoclaving / Microwaving followed by shredding and registered polymer recycling",
+      "precautions": [
+        "Discard into non-chlorinated Red container."
+      ]
+    },
+    "medical_cap": {
+      "label": "Medical Cap",
+      "cpcb_bin": "Yellow Bin",
+      "category": "Yellow - Soiled & Infectious Waste",
+      "container_type": "Non-chlorinated yellow plastic biohazard bag",
+      "treatment": "Incineration in high-temperature dual-chamber incinerator",
+      "precautions": [
+        "Dispose in Yellow biohazard stream.",
+        "Never discard into general open waste."
+      ]
+    },
+    "medical_glasses": {
+      "label": "Safety Glasses",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red container",
+      "treatment": "Chemical disinfection (1-2% Sodium Hypochlorite) followed by plastic recycling",
+      "precautions": [
+        "If reusable, route to sterile processing (CSSD) for chemical decontamination.",
+        "If single-use, dispose in Red recyclable container."
+      ]
+    },
+    "shoe_cover_pair": {
+      "label": "Shoe Cover",
+      "cpcb_bin": "Yellow Bin",
+      "category": "Yellow - Soiled & Infectious Waste",
+      "container_type": "Non-chlorinated yellow plastic biohazard bag",
+      "treatment": "Incineration in high-temperature dual-chamber incinerator",
+      "precautions": [
+        "Dispose in Yellow biohazard stream."
+      ]
+    },
+    "shoe_cover_single": {
+      "label": "Shoe Cover",
+      "cpcb_bin": "Yellow Bin",
+      "category": "Yellow - Soiled & Infectious Waste",
+      "container_type": "Non-chlorinated yellow plastic biohazard bag",
+      "treatment": "Incineration in high-temperature dual-chamber incinerator",
+      "precautions": [
+        "Dispose in Yellow biohazard stream."
+      ]
+    },
+    "test_tube": {
+      "label": "Test Tube",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Autoclavable Red container / Puncture-proof container",
+      "treatment": "Autoclaving / Disinfection followed by plastic recycling (or Blue box if borosilicate glass)",
+      "precautions": [
+        "Empty liquid contents into biohazard drain if required.",
+        "Autoclave prior to recycling."
+      ]
+    },
+    "urine_bag": {
+      "label": "Urine Bag",
+      "cpcb_bin": "Red Bin",
+      "category": "Red - Contaminated Recyclable Waste",
+      "container_type": "Non-chlorinated autoclavable red plastic bag",
+      "treatment": "Empty fluid into sanitary sewer, followed by autoclaving/chemical disinfection and recycling",
+      "precautions": [
+        "Completely drain urine into clinical sluice before bagging.",
+        "Seal inside Red autoclavable biohazard container."
+      ]
+    }
+  }
+}

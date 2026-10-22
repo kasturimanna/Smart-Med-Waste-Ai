@@ -1,0 +1,14 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment files / system
+.env
+.venv/
+env/
+venv/
+ENV/
+Thumbs.db
+.DS_Store

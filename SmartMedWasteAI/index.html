@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMedWaste AI — Medical Waste Classification & Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261021_auto2" />
+  <style>
+    /* Ensure Hospital Dustbin Classification Board styles render immediately */
+    .dustbin-classifier-section {
+      margin-top: 14px;
+      margin-bottom: 20px;
+      background-color: #fafbfc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .dustbin-classifier-header {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+    .dustbin-classifier-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .dustbin-classifier-hint {
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+    .hospital-dustbins-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1024px) {
+      .hospital-dustbins-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+    }
+    .hospital-dustbin-card {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 10px 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+      font-family: inherit;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .hospital-dustbin-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+    }
+    .dustbin-check-indicator {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hospital-dustbin-card.active .dustbin-check-indicator {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .dustbin-illustration-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      height: 64px;
+    }
+    .dustbin-svg {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hospital-dustbin-card:hover .dustbin-svg {
+      transform: translateY(-4px) scale(1.08);
+    }
+    .dustbin-badge-cpcb {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .dustbin-card-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .dustbin-card-items {
+      font-size: 0.7rem;
+      color: #64748b;
+      line-height: 1.35;
+      margin: 0 0 8px 0;
+      flex: 1;
+    }
+    .dustbin-treatment-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 4px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    /* Yellow Dustbin Theme */
+    .dustbin-card-yellow { border-color: #fef08a; }
+    .dustbin-card-yellow:hover { border-color: #eab308; background-color: #fefce8; }
+    .dustbin-card-yellow.active {
+      border-color: #ca8a04;
+      background-color: #fefce8;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25), 0 6px 18px rgba(202, 138, 4, 0.15);
+    }
+    .badge-yellow { background-color: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+    .dustbin-card-yellow .dustbin-treatment-pill { background-color: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+
+    /* Red Dustbin Theme */
+    .dustbin-card-red { border-color: #fecaca; }
+    .dustbin-card-red:hover { border-color: #ef4444; background-color: #fef2f2; }
+    .dustbin-card-red.active {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25), 0 6px 18px rgba(220, 38, 38, 0.15);
+    }
+    .badge-red { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .dustbin-card-red .dustbin-treatment-pill { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* White Container Theme */
+    .dustbin-card-white { border-color: #cbd5e1; }
+    .dustbin-card-white:hover { border-color: #64748b; background-color: #f8fafc; }
+    .dustbin-card-white.active {
+      border-color: #334155;
+      background-color: #f8fafc;
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25), 0 6px 18px rgba(51, 65, 85, 0.15);
+    }
+    .badge-white { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .dustbin-card-white .dustbin-treatment-pill { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    /* Blue Container Theme */
+    .dustbin-card-blue { border-color: #bfdbfe; }
+    .dustbin-card-blue:hover { border-color: #3b82f6; background-color: #eff6ff; }
+    .dustbin-card-blue.active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 6px 18px rgba(37, 99, 235, 0.15);
+    }
+    .badge-blue { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .dustbin-card-blue .dustbin-treatment-pill { background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    /* Black Bin Theme */
+    .dustbin-card-black { border-color: #cbd5e1; }
+    .dustbin-card-black:hover { border-color: #475569; background-color: #f8fafc; }
+    .dustbin-card-black.active {
+      border-color: #0f172a;
+      background-color: #f1f5f9;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.25), 0 6px 18px rgba(15, 23, 42, 0.15);
+    }
+    .badge-black { background-color: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+    .dustbin-card-black .dustbin-treatment-pill { background-color: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+
+    .staff-classification-status {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      font-size: 0.78rem;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="header">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SmartMedWaste AI</h1>
+          <p class="brand-subtitle">Biomedical Waste Classification &amp; Digital Tracking</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="system-status">
+          <span class="status-dot"></span>
+          <span>System Online</span>
+        </div>
+
+        <button id="exportCsvBtn" class="btn btn-outline" title="Export complete audit trail to CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-nav Tab Bar -->
+  <div class="sub-nav-bar">
+    <div class="container sub-nav-inner">
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="tab-scanner">Waste Scanner</button>
+        <button class="nav-tab" data-tab="tab-dashboard">Analytics</button>
+        <button class="nav-tab" data-tab="tab-collections">Collections</button>
+        <button class="nav-tab" data-tab="tab-registry">Records &amp; Audit</button>
+        <button class="nav-tab" data-tab="tab-robot">Robot Interface</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <main class="container main-content">
+
+    <!-- KPI Summary Row (Always Visible) -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Waste Logged</span>
+        <div class="kpi-value" id="kpiTotalKg">0.0 <span class="kpi-unit">kg</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Scanned Items</span>
+        <div class="kpi-value" id="kpiTotalCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Average AI Confidence</span>
+        <div class="kpi-value" id="kpiAvgConf">94.0<span class="kpi-unit">%</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Pending Collections</span>
+        <div class="kpi-value" id="kpiPendingCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Active Hospital Alerts</span>
+        <div class="kpi-value" id="kpiAlertCount">0</div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 1: AI Scanner & Operator App -->
+    <!-- ====================================================================== -->
+    <div id="tab-scanner" class="tab-pane active">
+      <div class="workspace-grid">
+
+        <!-- Left: Waste Scanner & Human Verification Workflow -->
+        <section class="card scanner-card">
+          <div class="card-header">
+            <h2>Waste Classification</h2>
+            <p class="card-desc">Upload or capture a waste item photo for AI classification and manual verification.</p>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="fileInput" accept="image/*" class="file-input-hidden" />
+            <div id="dropzonePrompt" class="dropzone-content">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <p class="dropzone-title">Click to upload or drag &amp; drop medical waste photo</p>
+              <p class="dropzone-hint">Supports JPEG, PNG, WebP · Licensed / anonymized research data</p>
+            </div>
+            <div id="previewWrap" class="preview-wrap hidden">
+              <img id="previewImg" src="" alt="Waste Item Preview" />
+              <button id="clearImgBtn" class="btn-clear" title="Remove image">&times;</button>
+            </div>
+          </div>
+
+          <div class="scanner-actions">
+            <button id="classifyBtn" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/>
+              </svg>
+              Classify Waste Item
+            </button>
+            <button id="cameraBtn" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Webcam Capture
+            </button>
+          </div>
+
+          <!-- Classification & Verification Result Card -->
+          <div id="resultCard" class="result-card hidden">
+            
+            <!-- Preprocessing & Quality Check Bar -->
+            <div id="qualityCheckBar" class="quality-check-bar">
+              <span class="quality-title">Image Quality Check</span>
+              <div class="quality-tags">
+                <span id="qualityResolution" class="quality-tag">Resolution: Pass</span>
+                <span id="qualityLighting" class="quality-tag">Lighting: Normal</span>
+                <span id="qualitySharpness" class="quality-tag">Sharpness: Clear</span>
+              </div>
+            </div>
+
+            <!-- AI Classification Prediction -->
+            <div class="result-header" style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <img id="resultPreviewThumb" class="result-preview-thumb" src="" alt="Analyzed Waste Preview" style="display: none; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; border: 2px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.08);" />
+                <div>
+                  <span class="result-eyebrow">AI Object Identification</span>
+                  <h3 id="resultCategory" class="result-category">Infectious Waste</h3>
+                  <div class="visual-features-tag">Identified Features: <strong id="detectedFeatures">—</strong></div>
+                </div>
+              </div>
+              <div class="confidence-badge-wrap">
+                <div class="confidence-label">Model Confidence:</div>
+                <div id="resultConfidence" class="confidence-value">--%</div>
+              </div>
+            </div>
+
+            <!-- Mandatory Human Verification Flag if Confidence < 65% or Quality Degraded -->
+            <div id="humanReviewAlert" class="human-review-alert hidden">
+              <div class="review-icon"></div>
+              <div class="review-text">
+                <strong id="reviewAlertTitle">Mandatory Human Verification Required:</strong>
+                <span id="reviewAlertMsg">AI prediction is uncertain or image quality is degraded. Hospital operator must manually verify and confirm the segregation category below.</span>
+              </div>
+            </div>
+
+            <!-- Ambiguity & Interactive Rule Confirmation Form -->
+            <div id="ambiguityPromptCard" class="ambiguity-card hidden">
+              <div class="ambiguity-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span id="ambiguityTitleText">Classification Requires Confirmation</span>
+              </div>
+              <p class="ambiguity-desc" id="ambiguityDesc">Please clarify the item characteristics to ensure compliance with Biomedical Waste Management Rules, 2016:</p>
+              <div id="ambiguityQuestionsWrap" class="ambiguity-options-grid"></div>
+            </div>
+
+            <!-- Recommended Disposal Stream Banner -->
+            <div id="binBanner" class="bin-banner bin-yellow">
+              <div class="bin-icon" id="binIcon"></div>
+              <div class="bin-info">
+                <span class="bin-heading">Recommended Statutory Disposal Stream</span>
+                <h4 id="binTitle">Yellow Biohazard Container</h4>
+                <p id="binGuidance" class="bin-guidance">Place contaminated dressings, swabs, and bandages in the infectious stream.</p>
+                <div id="treatmentMethod" class="bin-treatment">Treatment: High-temperature Incineration</div>
+                <div id="precautionsBox" class="precautions-box">
+                  <strong>Statutory Precautions (BMW Rules 2016):</strong>
+                  <ul id="precautionsList" class="precautions-list">
+                    <li>Segregate at source before containerization.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Verification & Record Entry Form -->
+            <div class="log-inputs">
+              
+              <!-- 1. AI Autonomous Direct Routing Box (Active when Confidence >= 65%) -->
+              <div id="autonomousRoutingSection" class="autonomous-routing-box hidden">
+                <div class="autonomous-header">
+                  <div class="autonomous-title-main">
+                    Direct Dustbin Dispatch Executed
+                  </div>
+                  <p class="autonomous-desc">
+                    Item is automatically routed straight into the designated dustbin without manual effort.
+                  </p>
+                </div>
+
+                <!-- Live Visual Dustbin Target Conveyor / Routing -->
+                <div class="autonomous-dispatch-card" id="autoDispatchCard">
+                  <div class="dispatch-waste-preview">
+                    <span class="dispatch-chip">Identified Item</span>
+                    <strong id="autoItemName" class="dispatch-item-title">Medical Item</strong>
+                    <span id="autoItemFeature" class="dispatch-item-sub">Clinical contour detected</span>
+                  </div>
+
+                  <div class="dispatch-conveyor-arrow">
+                    <span class="conveyor-label">DIRECT DISPATCH</span>
+                    <div class="arrow-track">
+                      <div class="moving-dot"></div>
+                      <svg viewBox="0 0 50 16" width="50" height="16" class="arrow-svg">
+                        <line x1="2" y1="8" x2="42" y2="8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <polyline points="36,3 43,8 36,13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="dispatch-bin-target" id="autoBinTargetBox">
+                    <div class="target-bin-visual" id="autoTargetBinVisual">
+                      <!-- Rendered dynamically -->
+                    </div>
+                    <div class="target-bin-info">
+                      <span class="target-bin-badge" id="autoTargetBinBadge">-- Bin</span>
+                      <strong class="target-bin-label" id="autoTargetBinLabel">Direct Destination</strong>
+                      <span class="target-bin-action" id="autoTargetBinAction">✓ Lid Opened &amp; Waste Deposited</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Auto-logged confirmation note -->
+                <div class="auto-logged-banner" id="autoLoggedBanner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                  <span id="autoLoggedText">Automatically logged to Digital Registry as <strong>MW-X</strong> (Auto-Sorted by AI).</span>
+                </div>
+
+                <div class="autonomous-footer-actions">
+                  <button type="button" id="autoSortNextBtn" class="btn btn-outline btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                      <path d="M23 4v6h-6M1 20v-6h6"/>
+                      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Scan / Classify Next Item
+                  </button>
+                  <button type="button" id="toggleManualOverrideBtn" class="override-link-text">
+                    Supervisor Manual Override / Change Dustbin
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. Manual Hospital Staff Decision Section (Pops up ONLY when AI Confidence < 65% or Manual Override) -->
+              <div id="manualDecisionSection" class="manual-decision-section">
+                <div class="form-title" id="manualDecisionFormTitle">
+                  <span style="color: #d97706;">⚠️ Human Decision Required</span> (AI Confidence &lt; 65%)
+                </div>
+                <p class="manual-decision-subtitle" id="manualDecisionSubtitle">
+                  AI confidence is below the autonomous threshold (65%). Hospital staff must select the correct dustbin below:
+                </p>
+
+                <!-- Hospital Staff Dustbin Classification Board -->
+                <div class="dustbin-classifier-section">
+                <div class="dustbin-classifier-header">
+                  <div class="dustbin-classifier-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      <line x1="10" y1="11" x2="10" y2="17"></line>
+                      <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                    <span>Hospital Staff Dustbin Classification (CPCB Guidelines)</span>
+                  </div>
+                  <span class="dustbin-classifier-hint">Tap any dustbin to verify or reclassify the waste stream:</span>
+                </div>
+
+                <div class="hospital-dustbins-grid" id="hospitalDustbinsGrid">
+                  <!-- 1. Yellow Bin (Soiled & Anatomical Waste) -->
+                  <button type="button" class="hospital-dustbin-card dustbin-card-yellow active" data-bin="Yellow Bin" title="Classify into 1. Yellow Bin">
+                    <span class="dustbin-check-indicator">✓</span>
+                    <div class="dustbin-illustration-wrap">
+                      <svg viewBox="0 0 80 90" width="54" height="62" class="dustbin-svg">
+                        <ellipse cx="40" cy="85" rx="26" ry="3.5" fill="rgba(0,0,0,0.18)"/>
+                        <rect x="36" y="80" width="8" height="5" rx="1.5" fill="#713f12"/>
+                        <path d="M18 26 L23 79 C23 82, 57 82, 57 79 L62 26 Z" fill="url(#yellowBinGrad)" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="40" cy="51" r="13" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+                        <!-- Biohazard Symbol -->
+                        <path d="M40 43 A 3.5 3.5 0 0 0 37.5 48 A 4 4 0 0 1 42.5 48 A 3.5 3.5 0 0 0 40 43 Z M34 54 A 3.5 3.5 0 0 0 38.5 51 A 4 4 0 0 1 35.5 47 A 3.5 3.5 0 0 0 34 54 Z M46 54 A 3.5 3.5 0 0 0 44.5 47 A 4 4 0 0 1 41.5 51 A 3.5 3.5 0 0 0 46 54 Z" fill="#854d0e"/>
+                        <circle cx="40" cy="50" r="2.2" fill="#b45309"/>
+                        <!-- Bin Lid & Handle -->
+                        <path d="M14 24 C14 21, 66 21, 66 24 L63 28 C63 29, 17 29, 17 28 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                        <rect x="33" y="18" width="14" height="4" rx="2" fill="#a16207"/>
+                        <defs>
+                          <linearGradient id="yellowBinGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#facc15"/>
+                            <stop offset="45%" stop-color="#fde047"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <span class="dustbin-badge-cpcb badge-yellow">1. Yellow Bin</span>
+                    <strong class="dustbin-card-name">Soiled &amp; Anatomical</strong>
+                    <p class="dustbin-card-items">Gauze, cotton swabs, dressings, tissues, expired drugs</p>
+                    <div class="dustbin-treatment-pill">Incineration / Pyrolysis</div>
+                  </button>
+
+                  <!-- 2. Red Bin (Contaminated Recyclable Plastics) -->
+                  <button type="button" class="hospital-dustbin-card dustbin-card-red" data-bin="Red Bin" title="Classify into 2. Red Bin">
+                    <span class="dustbin-check-indicator">✓</span>
+                    <div class="dustbin-illustration-wrap">
+                      <svg viewBox="0 0 80 90" width="54" height="62" class="dustbin-svg">
+                        <ellipse cx="40" cy="85" rx="26" ry="3.5" fill="rgba(0,0,0,0.18)"/>
+                        <rect x="36" y="80" width="8" height="5" rx="1.5" fill="#7f1d1d"/>
+                        <path d="M18 26 L23 79 C23 82, 57 82, 57 79 L62 26 Z" fill="url(#redBinGrad)" stroke="#991b1b" stroke-width="1.5"/>
+                        <circle cx="40" cy="51" r="13" fill="#fee2e2" stroke="#ef4444" stroke-width="1"/>
+                        <!-- Recycling / Plastic Hazard Symbol -->
+                        <path d="M40 43 L44 48 H36 Z M33 51 L36 56 L33 58 Z M47 51 L44 56 L47 58 Z" fill="#991b1b"/>
+                        <circle cx="40" cy="51" r="2.5" fill="#b91c1c"/>
+                        <!-- Bin Lid & Handle -->
+                        <path d="M14 24 C14 21, 66 21, 66 24 L63 28 C63 29, 17 29, 17 28 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="33" y="18" width="14" height="4" rx="2" fill="#991b1b"/>
+                        <defs>
+                          <linearGradient id="redBinGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="45%" stop-color="#f87171"/>
+                            <stop offset="100%" stop-color="#b91c1c"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <span class="dustbin-badge-cpcb badge-red">2. Red Bin</span>
+                    <strong class="dustbin-card-name">Contaminated Plastics</strong>
+                    <p class="dustbin-card-items">Gloves, urine bags, IV tubing, catheters, bottles</p>
+                    <div class="dustbin-treatment-pill">Autoclave &amp; Recycling</div>
+                  </button>
+
+                  <!-- 3. White Container (Sharps Waste) -->
+                  <button type="button" class="hospital-dustbin-card dustbin-card-white" data-bin="White Translucent Container" title="Classify into 3. White Translucent Container">
+                    <span class="dustbin-check-indicator">✓</span>
+                    <div class="dustbin-illustration-wrap">
+                      <svg viewBox="0 0 80 90" width="54" height="62" class="dustbin-svg">
+                        <ellipse cx="40" cy="85" rx="24" ry="3.5" fill="rgba(0,0,0,0.18)"/>
+                        <!-- Translucent Sharps Tub Body -->
+                        <path d="M19 28 L24 79 C24 82, 56 82, 56 79 L61 28 Z" fill="url(#whiteBinGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+                        <circle cx="40" cy="51" r="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                        <!-- Syringe Needle Hazard Symbol -->
+                        <path d="M35 57 L44 45 M42 44 L45 47 M46 42 L48 44" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Security Aperture Lid -->
+                        <path d="M15 24 C15 21, 65 21, 65 24 L62 29 C62 30, 18 30, 18 29 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                        <rect x="29" y="24" width="22" height="3" rx="1.5" fill="#0f172a"/>
+                        <defs>
+                          <linearGradient id="whiteBinGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="45%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#cbd5e1"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <span class="dustbin-badge-cpcb badge-white">3. White Container</span>
+                    <strong class="dustbin-card-name">Sharps (Puncture-Proof)</strong>
+                    <p class="dustbin-card-items">Needles, scalpels, blades, metal sharps</p>
+                    <div class="dustbin-treatment-pill">Autoclave &amp; Shredding</div>
+                  </button>
+
+                  <!-- 4. Blue Container (Glassware & Metallic Implants) -->
+                  <button type="button" class="hospital-dustbin-card dustbin-card-blue" data-bin="Blue Container" title="Classify into 4. Blue Container">
+                    <span class="dustbin-check-indicator">✓</span>
+                    <div class="dustbin-illustration-wrap">
+                      <svg viewBox="0 0 80 90" width="54" height="62" class="dustbin-svg">
+                        <ellipse cx="40" cy="85" rx="26" ry="3.5" fill="rgba(0,0,0,0.18)"/>
+                        <rect x="36" y="80" width="8" height="5" rx="1.5" fill="#1e3a8a"/>
+                        <path d="M18 26 L23 79 C23 82, 57 82, 57 79 L62 26 Z" fill="url(#blueBinGrad)" stroke="#1d4ed8" stroke-width="1.5"/>
+                        <circle cx="40" cy="51" r="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
+                        <!-- Glass Vial & Ampoule Symbol -->
+                        <path d="M37 44 H43 V47 L45 50 V58 H35 V50 L37 47 Z" fill="#1e40af" stroke="#1d4ed8" stroke-width="1"/>
+                        <path d="M14 24 C14 21, 66 21, 66 24 L63 28 C63 29, 17 29, 17 28 Z" fill="#2563eb" stroke="#1e40af" stroke-width="1.5"/>
+                        <rect x="33" y="18" width="14" height="4" rx="2" fill="#1e40af"/>
+                        <defs>
+                          <linearGradient id="blueBinGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#3b82f6"/>
+                            <stop offset="45%" stop-color="#60a5fa"/>
+                            <stop offset="100%" stop-color="#1d4ed8"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <span class="dustbin-badge-cpcb badge-blue">4. Blue Container</span>
+                    <strong class="dustbin-card-name">Glassware &amp; Implants</strong>
+                    <p class="dustbin-card-items">Medicine vials, ampoules, glass tubes, implants</p>
+                    <div class="dustbin-treatment-pill">Disinfection &amp; Recycling</div>
+                  </button>
+
+                  <!-- 5. Black Bin (General Municipal Waste) -->
+                  <button type="button" class="hospital-dustbin-card dustbin-card-black" data-bin="Black Bin" title="Classify into General Municipal Black Bin">
+                    <span class="dustbin-check-indicator">✓</span>
+                    <div class="dustbin-illustration-wrap">
+                      <svg viewBox="0 0 80 90" width="54" height="62" class="dustbin-svg">
+                        <ellipse cx="40" cy="85" rx="26" ry="3.5" fill="rgba(0,0,0,0.18)"/>
+                        <rect x="36" y="80" width="8" height="5" rx="1.5" fill="#0f172a"/>
+                        <path d="M18 26 L23 79 C23 82, 57 82, 57 79 L62 26 Z" fill="url(#blackBinGrad)" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="40" cy="51" r="13" fill="#334155" stroke="#475569" stroke-width="1"/>
+                        <!-- Trash Can Decal -->
+                        <path d="M35 47 H45 L43 57 H37 Z M33 44 H47 M38 42 H42" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                        <path d="M14 24 C14 21, 66 21, 66 24 L63 28 C63 29, 17 29, 17 28 Z" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                        <rect x="33" y="18" width="14" height="4" rx="2" fill="#0f172a"/>
+                        <defs>
+                          <linearGradient id="blackBinGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#475569"/>
+                            <stop offset="45%" stop-color="#64748b"/>
+                            <stop offset="100%" stop-color="#1e293b"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <span class="dustbin-badge-cpcb badge-black">Black Bin</span>
+                    <strong class="dustbin-card-name">General Non-Biomedical</strong>
+                    <p class="dustbin-card-items">Clean office paper, cardboard boxes, domestic waste</p>
+                    <div class="dustbin-treatment-pill">Municipal Disposal</div>
+                  </button>
+                </div>
+
+                <div id="staffClassificationStatus" class="staff-classification-status">
+                  <span id="staffClassificationMsg">Status: Ready for hospital staff verification. AI recommended: <strong>1. Yellow Bin (Soiled and Anatomical Waste)</strong></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="confirmStreamSelect">Confirmed Waste Stream (CPCB Categories):</label>
+                  <select id="confirmStreamSelect">
+                    <option value="Yellow Bin">1. Yellow Bin (Soiled and Anatomical Waste)</option>
+                    <option value="Red Bin">2. Red Bin (Contaminated Recyclable Plastics)</option>
+                    <option value="White Translucent Container">3. White Translucent Container (Sharps Waste)</option>
+                    <option value="Blue Container">4. Blue Container (Glassware &amp; Metallic Implants)</option>
+                    <option value="Black Bin">Municipal / General Non-Biomedical Waste (Black Bin)</option>
+                    <option value="Non-Clinical">Non-Clinical Object (Domestic / E-Waste)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wardSelect">Hospital Department / Ward: <span style="color: #ef4444;">*</span></label>
+                  <select id="wardSelect" required>
+                    <option value="" disabled selected>-- Select Hospital Department / Ward --</option>
+                    <option value="Emergency Ward">Emergency Ward · Floor 1</option>
+                    <option value="Intensive Care Unit (ICU)">Intensive Care Unit (ICU) · Floor 3</option>
+                    <option value="Surgery / OT">Surgery / Operating Theatre · Floor 2</option>
+                    <option value="Pathology Lab">Pathology Laboratory · Floor 2</option>
+                    <option value="Central Pharmacy">Central Pharmacy · Floor 1</option>
+                    <option value="General Ward">General Ward · Floor 2</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="weightInput">Quantity (kg): <span style="color: #ef4444;">*</span></label>
+                  <input type="number" id="weightInput" min="0.01" step="0.1" placeholder="Enter quantity (e.g. 1.5)" required />
+                </div>
+                <div class="form-group">
+                  <label for="operatorInput">Operator Name / ID: <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="operatorInput" placeholder="Enter Operator Name or Staff ID" autocomplete="off" required />
+                </div>
+              </div>
+
+              <button id="saveRecordBtn" class="btn btn-success btn-full">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                </svg>
+                Confirm &amp; Commit to Digital Registry
+              </button>
+              </div> <!-- Close manualDecisionSection -->
+            </div> <!-- Close log-inputs -->
+          </div> <!-- Close card-body -->
+        </section>
+
+        <!-- Right: Biomedical Segregation Reference Guide (BMW Rules 2016) -->
+        <section class="card guide-card">
+          <div class="card-header">
+            <h2>CPCB Statutory Biomedical Waste Bins</h2>
+            <p class="card-desc">The 4 Official Colour-Coded Categories under Central Pollution Control Board (CPCB) Guidelines &amp; BMW Rules, 2016 (Schedule I).</p>
+          </div>
+
+          <div class="guide-list">
+            <!-- 1. Yellow Bin -->
+            <div class="guide-item guide-yellow">
+              <div class="guide-color-pill">1. Yellow Bin</div>
+              <div class="guide-content">
+                <strong>Soiled and Anatomical Waste</strong>
+                <p>Blood-stained gauze, used dressings, human tissues, and applicable discarded medicines.</p>
+                <div class="guide-treatment">Action: High-temperature dual-chamber Incineration (1050–1200 °C) / Plasma Pyrolysis</div>
+              </div>
+            </div>
+
+            <!-- 2. Red Bin -->
+            <div class="guide-item guide-red">
+              <div class="guide-color-pill">2. Red Bin</div>
+              <div class="guide-content">
+                <strong>Contaminated Recyclable Plastics</strong>
+                <p>Urine bags, IV tubing, catheters, and contaminated plastic bottles / plastic syringes without needles.</p>
+                <div class="guide-treatment">Action: Autoclaving / Microwaving / Hydroclaving &rarr; Shredding &amp; registered polymer recycling</div>
+              </div>
+            </div>
+
+            <!-- 3. White Translucent Container -->
+            <div class="guide-item guide-white">
+              <div class="guide-color-pill">3. White Translucent</div>
+              <div class="guide-content">
+                <strong>Sharps Waste</strong>
+                <p>Needles, scalpels, and contaminated metal sharps. Rigid puncture-proof, leak-proof, and tamper-proof container.</p>
+                <div class="guide-treatment">Action: Autoclaving or Dry heat sterilization &rarr; Needle mutilation &amp; metal recovery</div>
+              </div>
+            </div>
+
+            <!-- 4. Blue Container -->
+            <div class="guide-item guide-blue">
+              <div class="guide-color-pill">4. Blue Container</div>
+              <div class="guide-content">
+                <strong>Glassware and Metallic Implants</strong>
+                <p>Discarded glass test tubes, medicine vials, ampoules, and metallic implants, subject to applicable exceptions.</p>
+                <div class="guide-treatment">Action: Disinfection (1–2% Sodium Hypochlorite) / Autoclaving &rarr; Glass recycling</div>
+              </div>
+            </div>
+
+            <!-- Solid Waste Non-Biomedical Reference Note -->
+            <div class="guide-item guide-black" style="opacity: 0.85;">
+              <div class="guide-color-pill">Non-BMW Refuse</div>
+              <div class="guide-content">
+                <strong>General Municipal Waste (Solid Waste Rules 2016)</strong>
+                <p>Clean unsoiled paper, dry cardboard packaging, food waste. Segregated in Municipal Black/Green bins.</p>
+                <div class="guide-treatment">Action: Municipal Solid Waste Composting &amp; Landfill (Non-Clinical)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 2: Hospital Analytics & Dashboard -->
+    <!-- ====================================================================== -->
+    <div id="tab-dashboard" class="tab-pane hidden">
+      <div class="dashboard-analytics-grid">
+        
+        <!-- Category Distribution -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Category Distribution</h2>
+            <p class="card-desc">Proportional distribution across waste streams.</p>
+          </div>
+          <div id="categoryBarsWrap" class="analytics-bars-wrap">
+            <!-- Dynamic Category Percentage Bars -->
+          </div>
+        </section>
+
+        <!-- Department Contribution -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Department Breakdown</h2>
+            <p class="card-desc">Total volume (kg) generated per hospital ward.</p>
+          </div>
+          <div id="departmentBarsWrap" class="analytics-bars-wrap">
+            <!-- Dynamic Department Contribution Bars -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Active Alerts Section -->
+      <section class="card" style="margin-top: 24px;">
+        <div class="card-header table-header-flex">
+          <div>
+            <h2>Active Alerts</h2>
+            <p class="card-desc">Real-time operational alerts and notifications.</p>
+          </div>
+        </div>
+        <div id="alertsList" class="alerts-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 3: Collection Tracking & Management -->
+    <!-- ====================================================================== -->
+    <div id="tab-collections" class="tab-pane hidden">
+      <section class="card">
+        <div class="card-header table-header-flex">
+          <div>
+            <h2>Collection Tasks</h2>
+            <p class="card-desc">Track waste pickup tasks across hospital wards.</p>
+          </div>
+          <button id="refreshCollectionsBtn" class="btn btn-outline">Refresh Tasks</button>
+        </div>
+
+        <div id="collectionsGrid" class="collections-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 4: Digital Waste Registry & Regulatory Audit Logs -->
+    <!-- ====================================================================== -->
+    <div id="tab-registry" class="tab-pane hidden">
+      
+      <!-- Waste Records Table -->
+      <section class="card table-card">
+        <div class="card-header table-header-flex">
+          <div>
+            <h2>Waste Records</h2>
+            <p class="card-desc">Verified waste records stored in the database.</p>
+          </div>
+          <div class="table-controls">
+            <input type="text" id="recordSearchInput" placeholder="Search Waste ID, ward, operator..." class="search-input" />
+            <select id="filterCategorySelect" class="filter-select">
+              <option value="">All CPCB Streams</option>
+              <option value="Yellow">1. Yellow Bin (Soiled &amp; Anatomical)</option>
+              <option value="Red">2. Red Bin (Contaminated Plastics)</option>
+              <option value="White">3. White Translucent (Sharps)</option>
+              <option value="Blue">4. Blue Container (Glassware &amp; Implants)</option>
+              <option value="General">Non-Biomedical (Municipal)</option>
+            </select>
+            <button id="refreshRecordsBtn" class="btn btn-outline" title="Refresh records and sync database">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align: middle; margin-right: 3px;">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+              </svg>
+              Refresh
+            </button>
+            <button id="clearFiltersBtn" class="btn btn-outline" title="Reset all search filters">Clear Filters</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Waste ID</th>
+                <th>Date &amp; Time</th>
+                <th>Department</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Confidence</th>
+                <th>Operator</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody">
+              <tr>
+                <td colspan="9" class="table-empty">Loading digital records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Audit Trail Table -->
+      <section class="card table-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <h2>Audit Trail</h2>
+          <p class="card-desc">Log of all system actions and status changes.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Operator / User</th>
+                <th>Action</th>
+                <th>Target ID</th>
+                <th>Details / Changes Made</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 5: AMR Robot Integration -->
+    <!-- ====================================================================== -->
+    <div id="tab-robot" class="tab-pane hidden">
+      <div class="workspace-grid">
+        
+        <!-- Left: Robot Status Telemetry -->
+        <section class="card">
+          <div class="card-header">
+            <h2>AMR Unit Status</h2>
+            <p class="card-desc">Future Hardware Extension: Battery-electric mobile waste-collection unit designed in Autodesk Fusion.</p>
+          </div>
+
+          <div class="robot-telemetry-box">
+            <div class="robot-hero-row">
+              <div class="robot-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="24" height="24"><rect x="4" y="4" width="16" height="12" rx="2"/><line x1="9" y1="20" x2="9" y2="16"/><line x1="15" y1="20" x2="15" y2="16"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>
+              </div>
+              <div>
+                <h3 id="robotId">AMR-UNIT-01</h3>
+                <p id="robotModel" class="robot-subtext">SmartMedWaste AMR Carrier (Fusion CAD Concept)</p>
+              </div>
+              <span id="robotNavBadge" class="robot-status-pill">Autonomous Patrol / Ready</span>
+            </div>
+
+            <div class="robot-metrics-grid">
+              <div class="robot-metric-item">
+                <span>Battery Level:</span>
+                <strong id="robotBattery">84%</strong>
+                <div class="robot-bar-bg"><div class="robot-bar-fill"></div></div>
+              </div>
+              <div class="robot-metric-item">
+                <span>Compartment Capacity:</span>
+                <strong id="robotCompartment">45% Full</strong>
+                <div class="robot-bar-bg"><div class="robot-bar-fill"></div></div>
+              </div>
+              <div class="robot-metric-item">
+                <span>Current Hospital Zone:</span>
+                <strong id="robotZone">Floor 2 · Main Corridor</strong>
+              </div>
+              <div class="robot-metric-item">
+                <span>Current Assigned Task:</span>
+                <strong id="robotTask">None (Standby)</strong>
+              </div>
+            </div>
+
+            <div class="robot-dispatch-box">
+              <h4>Dispatch AMR Unit to Ward:</h4>
+              <div class="form-row">
+                <select id="robotWardSelect">
+                  <option value="Emergency Ward">Emergency Ward · Floor 1</option>
+                  <option value="Intensive Care Unit (ICU)">Intensive Care Unit (ICU) · Floor 3</option>
+                  <option value="Surgery / OT">Surgery / OT · Floor 2</option>
+                  <option value="Pathology Lab">Pathology Lab · Floor 2</option>
+                </select>
+                <button id="dispatchRobotBtn" class="btn btn-primary">Dispatch AMR Unit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Robot Specifications & Architecture -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Integration Architecture</h2>
+            <p class="card-desc">Proposed integration interfaces for the mobile robotic carrier.</p>
+          </div>
+
+          <div class="guide-list">
+            <div class="guide-item guide-blue">
+              <div class="guide-color-pill">Sensor Suite</div>
+              <div class="guide-content">
+                <strong>LIDAR, Depth Cameras &amp; Ultrasonic Obstacle Avoidance</strong>
+                <p>2D/3D mapping for autonomous indoor hospital navigation, doorway transit, and dynamic pedestrian avoidance.</p>
+              </div>
+            </div>
+
+            <div class="guide-item guide-yellow">
+              <div class="guide-color-pill">Compartment</div>
+              <div class="guide-content">
+                <strong>Hermetically Sealed Segregated Chambers</strong>
+                <p>Automated locking compartments with UV-C sterilization preventing cross-contamination during transit.</p>
+              </div>
+            </div>
+
+            <div class="guide-item guide-red">
+              <div class="guide-color-pill">Software API</div>
+              <div class="guide-content">
+                <strong>REST / ROS2 Bridge to SmartMedWaste Backend</strong>
+                <p>Receives collection task coordinates from SQLite database and reports task completion timestamps back to audit log.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Camera Modal -->
+  <div id="cameraModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Live Camera Scanner</h3>
+        <button id="closeCameraBtn" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <video id="webcamVideo" autoplay playsinline></video>
+        <canvas id="webcamCanvas" class="hidden"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button id="capturePhotoBtn" class="btn btn-primary">Capture Photo</button>
+        <button id="cancelCameraBtn" class="btn btn-outline">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js?v=20261021_auto2"></script>
+</body>
+</html>
